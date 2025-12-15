@@ -1,0 +1,28 @@
+{
+  "name": "similarweb-scrapper",
+  "version": "1.0.0",
+  "description": "A Playwright-based scraper to extract data from SimilarWeb Pro",
+  "main": "src/cli.js",
+  "scripts": {
+    "start": "node src/cli.js",
+    "scrape": "node src/cli.js",
+    "reprocess": "node src/reprocess.js"
+  },
+  "keywords": [
+    "similarweb",
+    "scraper",
+    "playwright",
+    "web-scraping"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "playwright": "^1.40.0",
+    "csv-parse": "^5.5.0",
+    "csv-writer": "^1.6.0"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}
+

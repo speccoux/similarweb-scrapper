@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Browser data (contains session/cookies)
+.browserdata/
+
+# Output files
+output/*.json
+output/*.csv
+
+# Input files (keep example.csv, ignore others)
+inputs/*.csv
+!inputs/example.csv
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment variables
+.env
+.env.local
+

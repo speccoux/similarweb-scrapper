@@ -43,10 +43,12 @@ similarweb-scrapper/
 │   ├── cli.js          # Main entry point (CLI)
 │   ├── scraper.js      # Playwright scraping logic
 │   ├── parser.js       # Data parsing and transformation
+│   ├── reprocess.js    # Reprocess raw JSON files to CSV
 │   ├── utils.js        # Validation, CSV parsing, helpers
 │   └── config.js       # Configuration settings
 ├── inputs/              # Input CSV files
 ├── output/              # Generated JSON and CSV files
+├── docs/                # Documentation (BigQuery schema)
 ├── .browserdata/        # Playwright session (auto-created)
 ├── package.json
 ├── .gitignore
@@ -101,6 +103,8 @@ Original API responses from SimilarWeb (source of truth):
 
 **Use case:** Re-parsing if needed, debugging, archiving.
 
+You can reprocess any raw JSON file with updated parser rules using the reprocess tool (see below).
+
 ### 2. Structured CSV: `similarweb_data_YYYY-MM-DDTHH-MM-SS.csv`
 
 Parsed, readable data (ready for BigQuery):
@@ -141,10 +145,12 @@ google.com,2025-12-14T16:43:00.000Z,1544.39,-0.41,32.53,...
 - `paid_search_traffic` / `paid_search_traffic_pct`
 - `social_traffic` / `social_traffic_pct`
 - `email_traffic` / `email_traffic_pct`
-- `display_ads_traffic` / `display_ads_traffic_pct`
+- `paid_referrals_traffic` / `paid_referrals_traffic_pct`
 - `direct_traffic` / `direct_traffic_pct`
 - `referral_traffic` / `referral_traffic_pct`
 - `total_traffic` - Total traffic
+
+**Note:** Display Ads are not included as they are only available in Marketing Overview endpoints, not Traffic Sources Overview.
 
 **Similar Sites:**
 - `similar_sites` - Similar domains separated by `|` (e.g., "domain1.com|domain2.com|...")
@@ -225,6 +231,33 @@ LEFT JOIN `project.dataset.similarweb_data` sw
 ORDER BY sw.engagement_visits DESC NULLS LAST;
 ```
 
+## 🔄 Reprocessing Raw JSON Files
+
+If you have old raw JSON files and want to regenerate CSV with updated parser rules, use the reprocess tool:
+
+```bash
+node src/reprocess.js --json output/leads\ prio1.json
+```
+
+Or with npm:
+
+```bash
+npm run reprocess -- --json output/leads\ prio1.json
+```
+
+**Custom output path:**
+```bash
+node src/reprocess.js --json output/leads\ prio1.json output/reprocessed.csv
+```
+
+This tool:
+- Reads the raw JSON file (same format as scraper output)
+- Groups all API responses by domain
+- Applies current parsing rules from `parser.js`
+- Generates a new CSV file with the same structure as scraper output
+
+**Use case:** When parser logic is updated, you can reprocess old JSON files without re-scraping.
+
 ## 📊 Performance
 
 - **Per domain:** ~8-10 seconds (scrape + parse)
@@ -273,6 +306,7 @@ website         # ✗ NOK (different name)
 - **`src/cli.js`** - Command-line interface and argument parsing
 - **`src/scraper.js`** - Playwright browser automation and network interception
 - **`src/parser.js`** - Data extraction and transformation from API responses
+- **`src/reprocess.js`** - Reprocess raw JSON files to CSV with current parser rules
 - **`src/utils.js`** - Domain validation, CSV parsing, date utilities
 - **`src/config.js`** - Centralized configuration
 
